@@ -1,0 +1,66 @@
+import React, { useState } from "react";
+import { View, Text, TextInput, Button, FlatList, StyleSheet } from "react-native";
+
+export default function App() {
+  const [task, setTask] = useState("");       // single input value
+  const [tasks, setTasks] = useState([]);     // list of tasks
+
+  // Add task
+  const addTask = () => {
+    if (task.trim() === "") return;
+    setTasks([...tasks, { id: Date.now().toString(), text: task }]);
+    setTask(""); // clear input
+  };
+
+  // Delete task
+  const deleteTask = (id) => {
+    setTasks(tasks.filter((t) => t.id !== id));
+  };
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>📝 Todo List</Text>
+
+      <TextInput
+        style={styles.input}
+        placeholder="Enter a task..."
+        value={task}
+        onChangeText={setTask}
+      />
+
+      <Button title="Add Task" onPress={addTask} />
+
+      <FlatList
+        data={tasks}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <View style={styles.task}>
+            <Text style={styles.taskText}>{item.text}</Text>
+            <Button title="❌" onPress={() => deleteTask(item.id)} />
+          </View>
+        )}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 20, marginTop: 50 },
+  title: { fontSize: 24, fontWeight: "bold", marginBottom: 20, textAlign: "center" },
+  input: {
+    borderWidth: 1,
+    borderColor: "#ccc",
+    padding: 10,
+    marginBottom: 10,
+    borderRadius: 5,
+  },
+  task: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: 10,
+    borderBottomWidth: 1,
+    borderColor: "#eee",
+  },
+  taskText: { fontSize: 18 },
+});
